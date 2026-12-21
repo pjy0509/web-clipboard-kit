@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>web-clipboard-kit — live demo</title>
+    <style>
+        :root {
+            --bg: #fbfbfd;
+            --panel: #ffffff;
+            --line: #e4e4e9;
+            --line-soft: #eeeef2;
+            --ink: #17171b;
+            --ink-2: #5c5c66;
+            --ink-3: #8e8e99;
+            --accent: #3b5bdb;
+            --accent-soft: #eef1fd;
+            --accent-ink: #ffffff;
+            --null: #b4262a;
+            --code-keyword: #a626a4;
+            --code-type: #0184bc;
+            --code-literal: #986801;
+            --code-title: #4078f2;
+            --code-string: #50a14f;
+            --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+            --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            --radius: 10px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0e0e11;
+                --panel: #17171b;
+                --line: #2b2b33;
+                --line-soft: #23232a;
+                --ink: #f2f2f5;
+                --ink-2: #a6a6b0;
+                --ink-3: #74747f;
+                --accent: #8da2fb;
+                --accent-soft: #1c2340;
+                --accent-ink: #10131f;
+                --null: #f08a8d;
+                --code-keyword: #c678dd;
+                --code-type: #56b6c2;
+                --code-literal: #d19a66;
+                --code-title: #61afef;
+                --code-string: #98c379;
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #0e0e11;
+            --panel: #17171b;
+            --line: #2b2b33;
+            --line-soft: #23232a;
+            --ink: #f2f2f5;
+            --ink-2: #a6a6b0;
+            --ink-3: #74747f;
+            --accent: #8da2fb;
+            --accent-soft: #1c2340;
+            --accent-ink: #10131f;
+            --null: #f08a8d;
+            --code-keyword: #c678dd;
+            --code-type: #56b6c2;
+            --code-literal: #d19a66;
+            --code-title: #61afef;
+            --code-string: #98c379;
+        }
+
+        :root[data-theme="light"] {
+            --bg: #fbfbfd;
+            --panel: #ffffff;
+            --line: #e4e4e9;
+            --line-soft: #eeeef2;
+            --ink: #17171b;
+            --ink-2: #5c5c66;
+            --ink-3: #8e8e99;
+            --accent: #3b5bdb;
+            --accent-soft: #eef1fd;
+            --accent-ink: #ffffff;
+            --null: #b4262a;
+            --code-keyword: #a626a4;
+            --code-type: #0184bc;
+            --code-literal: #986801;
+            --code-title: #4078f2;
+            --code-string: #50a14f;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { -webkit-text-size-adjust: 100%; }
+
+        body {
+            margin: 0;
+            padding: 0 20px 88px;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.6 var(--sans);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .wrap { max-width: 860px; margin: 0 auto; }
+
+        header { padding: 48px 0 32px; }
+
+        .titlebar {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            margin: 0;
+            font: 600 26px/1.2 var(--mono);
+            letter-spacing: -0.02em;
+        }
+
+        .version {
+            font: 500 12px/1 var(--mono);
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-radius: 999px;
+            padding: 5px 9px;
+        }
+
+        .tagline {
+            margin: 14px 0 0;
+            color: var(--ink-2);
+            max-width: 62ch;
+        }
+
+        .install {
+            margin-top: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 11px 14px;
+            font: 13px/1 var(--mono);
+            overflow-x: auto;
+        }
+
+        .install span { color: var(--ink-3); }
+
+        .theme {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 10;
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink-2);
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .theme svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .theme .sun { display: none; }
+
+        @media (prefers-color-scheme: dark) {
+            .theme .sun { display: block; }
+
+            .theme .moon { display: none; }
+        }
+
+        :root[data-theme="dark"] .theme .sun { display: block; }
+
+        :root[data-theme="dark"] .theme .moon { display: none; }
+
+        :root[data-theme="light"] .theme .sun { display: none; }
+
+        :root[data-theme="light"] .theme .moon { display: block; }
+
+        section { margin-top: 40px; }
+
+        h2 {
+            margin: 0 0 4px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--ink-3);
+        }
+
+        .hint {
+            margin: 0 0 16px;
+            color: var(--ink-2);
+            font-size: 13.5px;
+            max-width: 68ch;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .code {
+            margin: 0;
+            padding: 14px 16px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--line-soft);
+            max-height: 360px;
+            overflow: auto;
+        }
+
+        .code code {
+            display: block;
+            font: 12.5px/1.7 var(--mono);
+            color: var(--ink-2);
+            background: none;
+            border-radius: 0;
+            padding: 0;
+            white-space: pre;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        .code + .field,
+        .code + .rows { border-top: 0; }
+
+        .hljs-keyword { color: var(--code-keyword); }
+
+        .hljs-built_in { color: var(--code-type); }
+
+        .hljs-literal { color: var(--code-literal); }
+
+        .hljs-attr { color: var(--ink); }
+
+        .hljs-title { color: var(--code-title); }
+
+        .rows { border-top: 1px solid var(--line-soft); }
+
+        .row {
+            display: grid;
+            grid-template-columns: minmax(140px, 180px) 1fr;
+            gap: 16px;
+            padding: 13px 16px;
+            border-top: 1px solid var(--line-soft);
+        }
+
+        .row:first-child { border-top: 0; }
+
+        .key {
+            font: 500 13px/1.5 var(--mono);
+            color: var(--ink-2);
+            word-break: break-all;
+        }
+
+        .val {
+            font: 13px/1.5 var(--mono);
+            word-break: break-all;
+            white-space: pre-wrap;
+        }
+
+        .val.is-null { color: var(--null); }
+
+        @media (max-width: 560px) {
+            .row { grid-template-columns: 1fr; gap: 5px; }
+        }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .chip {
+            font: 12px/1 var(--mono);
+            padding: 5px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .chip.dim { background: var(--line-soft); color: var(--ink-3); }
+
+        .field { padding: 16px; border-top: 1px solid var(--line-soft); }
+
+        .field:first-child { border-top: 0; }
+
+        .field > * + * { margin-top: 10px; }
+
+        .field > label + .controls,
+        .field > .outlabel + .out { margin-top: 8px; }
+
+        .field > .controls + label,
+        .field > .controls + .outlabel,
+        .field > .out + label,
+        .field > .out + .outlabel,
+        .field > .note + label,
+        .field > .note + .outlabel { margin-top: 22px; }
+
+        label {
+            display: block;
+            font: 500 12px/1 var(--mono);
+            color: var(--ink-3);
+        }
+
+        .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        input[type="text"] {
+            flex: 1 1 200px;
+            min-width: 0;
+            font: 13px/1 var(--mono);
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            padding: 10px 11px;
+        }
+
+        input[type="text"]:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: -1px;
+        }
+
+        button {
+            font: 500 13px/1 var(--sans);
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            padding: 10px 13px;
+            cursor: pointer;
+        }
+
+        button:hover { border-color: var(--ink-3); }
+
+        button.primary {
+            color: var(--accent-ink);
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .out {
+            font: 12.5px/1.65 var(--mono);
+            color: var(--ink-2);
+            background: var(--bg);
+            border: 1px solid var(--line-soft);
+            border-radius: 7px;
+            padding: 11px 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            overflow-x: auto;
+        }
+
+        .out.null { color: var(--null); }
+
+        .note {
+            margin: 0;
+            font-size: 13px;
+            color: var(--ink-3);
+        }
+
+        code {
+            font: 12.5px/1 var(--mono);
+            background: var(--line-soft);
+            border-radius: 4px;
+            padding: 2px 5px;
+        }
+
+        footer {
+            margin-top: 56px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--ink-3);
+        }
+
+        a { color: var(--accent); text-decoration: none; }
+
+        a:hover { text-decoration: underline; }
+        .panel > .code:last-child { border-bottom: 0; }
+
+        .outlabel {
+            display: block;
+            font: 500 12px/1 var(--mono);
+            color: var(--ink-3);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            font: 500 12px/1 var(--mono);
+            color: var(--ink-2);
+            cursor: pointer;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .switch input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: 0;
+            opacity: 0;
+        }
+
+        .switch .track {
+            position: relative;
+            flex: none;
+            width: 34px;
+            height: 20px;
+            border-radius: 999px;
+            background: var(--line);
+            transition: background 0.15s ease;
+        }
+
+        .switch .track::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 999px;
+            background: var(--panel);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s ease;
+        }
+
+        .switch input:checked + .track { background: var(--accent); }
+
+        .switch input:checked + .track::after { transform: translateX(14px); }
+
+        .switch input:focus-visible + .track {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .switch input:disabled + .track { opacity: 0.4; }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 16px;
+            border-top: 1px solid var(--line-soft);
+        }
+
+        .tab {
+            font: 500 12px/1 var(--mono);
+            color: var(--ink-2);
+            padding: 9px 12px;
+        }
+
+        .tab.on {
+            color: var(--accent-ink);
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .code + .tabs { border-top: 0; }
+
+        [hidden] { display: none; }
+
+        select {
+            flex: 0 1 auto;
+            min-width: 0;
+            font: 13px/1 var(--mono);
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            padding: 10px 11px;
+        }
+
+        textarea {
+            flex: 1 1 100%;
+            min-width: 0;
+            min-height: 78px;
+            font: 13px/1.6 var(--mono);
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            padding: 10px 11px;
+            resize: vertical;
+        }
+
+        select:focus,
+        textarea:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: -1px;
+        }
+
+        input[type="text"]:disabled { color: var(--ink-3); }
+
+        .chip.bad { background: var(--line-soft); color: var(--null); }
+
+        .pad {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 104px;
+            padding: 16px;
+            text-align: center;
+            font: 12.5px/1.6 var(--mono);
+            color: var(--ink-3);
+            background: var(--bg);
+            border: 1px dashed var(--line);
+            border-radius: 7px;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .out.log { max-height: 220px; overflow-y: auto; }
+
+        .hljs-string { color: var(--code-string); }
+
+        .hljs-number { color: var(--code-literal); }
+
+        .hljs-variable { color: var(--code-title); }
+
+        .preview {
+            display: block;
+            max-width: 100%;
+            max-height: 160px;
+            border: 1px solid var(--line-soft);
+            border-radius: 7px;
+            image-rendering: pixelated;
+        }
+
+        .target {
+            min-height: 78px;
+            padding: 10px 11px;
+            font: 13px/1.6 var(--sans);
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 7px;
+        }
+
+        .target:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: -1px;
+        }
+
+        button.clipboard-kit-hover { border-color: var(--ink-3); }
+
+        button.clipboard-kit-active { background: var(--line-soft); }
+    </style>
+</head>
+<body>
+<button class="theme" id="theme" type="button" aria-label="Toggle colour scheme">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/>
+    </svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+    </svg>
+</button>
+
+<div class="wrap">
+    <header>
+        <div class="titlebar">
+            <h1>web-clipboard-kit</h1>
+            <span class="version" id="version">&hellip;</span>
+        </div>
+        <p class="tagline">
+            Copies to and reads from the clipboard in every browser down to IE 9 &mdash; text, HTML and images &mdash;
+            and reads copy, cut and paste events the same way everywhere. Each call tries every way the browser has,
+            down to Flash, Silverlight and a signed Java applet, and says which one worked.
+        </p>
+        <div class="install"><span>$</span> npm install web-clipboard-kit</div>
+    </header>
+
+    <section>
+        <h2>Your environment</h2>
+        <p class="hint">
+            <code>supported</code> lists the ways a write and a read can take in this browser, in the order they are
+            tried. A plugin is listed only where it is installed (Java only once <code>config.java</code> is on).
+        </p>
+        <div class="panel">
+            <pre class="code"><code class="language-typescript">readonly version: string;
+get supported(): ClipboardSupport;
+get config(): Readonly&lt;ClipboardConfig&gt;;</code></pre>
+            <div class="rows" id="env"></div>
+        </div>
+    </section>
+
+    <section>
+        <h2>write(data)</h2>
+        <p class="hint">
+            Text, HTML and an image, each optional; a string is text. HTML without text is given its text. Call it in a
+            click or key handler: most ways need the user's gesture.
+        </p>
+        <div class="panel">
+            <pre class="code"><code class="language-typescript">write(data: ClipboardInput): Promise&lt;WriteResult&gt;;
+
+type ClipboardInput = string | {text?: string | null; html?: string | null; image?: Blob | null};
+interface WriteResult { method: ClipboardMethod; formats: ClipboardFormat[] }</code></pre>
+            <div class="field">
+                <label for="write-text">text</label>
+                <div class="controls">
+                    <input type="text" id="write-text" value="Hello from web-clipboard-kit">
+                </div>
+                <label for="write-html">html</label>
+                <div class="controls">
+                    <textarea id="write-html"><p><b>Hello</b> from <i>web-clipboard-kit</i></p></textarea>
+                </div>
+                <div class="controls">
+                    <label class="switch"><input type="checkbox" id="write-use-text" checked><span class="track"></span>text</label>
+                    <label class="switch"><input type="checkbox" id="write-use-html" checked><span class="track"></span>html</label>
+                    <label class="switch"><input type="checkbox" id="write-use-image"><span class="track"></span>image (a drawn PNG)</label>
+                </div>
+                <div class="controls">
+                    <button type="button" class="primary" id="write-run">write</button>
+                </div>
+                <div class="out" id="write-out"></div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>read() &middot; readText()</h2>
+        <p class="hint">
+            Browsers ask first or allow a read only in a click. Flash cannot read; Silverlight reads only by a click on
+            it, through <code>bind</code>.
+        </p>
+        <div class="panel">
+            <pre class="code"><code class="language-typescript">read(): Promise&lt;ReadResult&gt;;
+readText(): Promise&lt;string&gt;;
+
+interface ReadResult { method: ClipboardMethod; formats: ClipboardFormat[]; text: string | null; html: string | null; image: Blob | null }</code></pre>
+            <div class="field">
+                <div class="controls">
+                    <button type="button" class="primary" id="read-run">read</button>
+                    <button type="button" id="read-text-run">readText</button>
+                </div>
+                <div class="out" id="read-out"></div>
+                <img class="preview" id="read-image" alt="" hidden>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>bind(target, options)</h2>
+        <p class="hint">
+            The element copies or pastes when clicked. Where the browser has no way of its own, a transparent Flash or
+            Silverlight movie is laid over it while the pointer is on it, and the element gets the classes
+            <code>clipboard-kit-hover</code> and <code>clipboard-kit-active</code>.
+        </p>
+        <div class="panel">
+            <pre class="code"><code class="language-typescript">bind(target: HTMLElement, options?: BindOptions): ReleaseBinding;
+
+interface BindOptions {
+    action?: 'copy' | 'paste';
+    data?: ClipboardInput | ((target: HTMLElement) =&gt; ClipboardInput);
+    onCopy?(result: WriteResult): void;
+    onPaste?(result: ReadResult): void;
+    onError?(error: ClipboardError): void;
+}</code></pre>
+            <div class="field">
+                <label for="bind-text">data</label>
+                <div class="controls">
+                    <input type="text" id="bind-text" value="Copied by a bound button">
+                </div>
+                <div class="controls">
+                    <button type="button" class="primary" id="bind-copy">copy</button>
+                    <button type="button" id="bind-paste">paste</button>
+                </div>
+                <span class="outlabel">callback log</span>
+                <div class="out log" id="bind-out"></div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>subscribe(type, callback, options?)</h2>
+        <p class="hint">
+            Copy, cut and paste read the same way in every engine: the pasted text, HTML and image, the selected text,
+            and <code>setData</code> to change what a copy copies. Copy or paste in the box below.
+        </p>
+        <div class="panel">
+            <pre class="code"><code class="language-typescript">subscribe(type: 'copy' | 'cut' | 'paste', callback: (info: ClipboardEventInfo) =&gt; void, options?: SubscribeOptions): () =&gt; void;</code></pre>
+            <div class="field">
+                <div class="target" id="events-target" contenteditable="true">Select some of this text and copy it, or paste something here.</div>
+                <div class="controls">
+                    <label class="switch"><input type="checkbox" id="events-stamp"><span class="track"></span>add a line to what is copied</label>
+                </div>
+                <span class="outlabel">event log</span>
+                <div class="out log" id="events-out"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <a href="https://www.npmjs.com/package/web-clipboard-kit">npm</a>
+        <a href="https://github.com/pjy0509/web-clipboard-kit">GitHub</a>
+        <a href="https://github.com/pjy0509/web-clipboard-kit#readme">README</a>
+        <a href="https://github.com/pjy0509/web-clipboard-kit/blob/main/README.ko.md">한국어</a>
+    </footer>
+</div>
+
+<script>
+    (function () {
+        var root = document.documentElement;
+        var media = typeof window.matchMedia === 'function'
+            ? window.matchMedia('(prefers-color-scheme: dark)')
+            : null;
+
+        document.getElementById('theme').addEventListener('click', function () {
+            var current = root.getAttribute('data-theme');
+            var dark = current === 'dark' || (!current && media !== null && media.matches);
+
+            root.setAttribute('data-theme', dark ? 'light' : 'dark');
+        });
+    })();
+
+    function load(src) {
+        return new Promise(function (resolve, reject) {
+            var script = document.createElement('script');
+
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = reject;
+
+            document.head.appendChild(script);
+        });
+    }
+
+    load('https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/highlight.min.js')
+        .catch(function () {
+            return load('https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js');
+        })
+        .then(function () {
+            var blocks = document.querySelectorAll('.code code');
+
+            for (var i = 0; i < blocks.length; i++) window.hljs.highlightElement(blocks[i]);
+        })
+        .catch(function () {
+            return null;
+        });
+
+    load('https://unpkg.com/web-clipboard-kit@0.0.1/dist/clipboard-kit.umd.min.js')
+        .catch(function () {
+            return load('https://cdn.jsdelivr.net/npm/web-clipboard-kit@0.0.1/dist/clipboard-kit.umd.min.js');
+        })
+        .then(boot)
+        .catch(function (error) {
+            document.getElementById('env').textContent = 'Could not load the bundle: ' + error;
+        });
+
+    function boot() {
+        var ClipboardKit = window.ClipboardKit['default'];
+        var env = document.getElementById('env');
+
+        document.getElementById('version').textContent = 'v' + ClipboardKit.version;
+
+        function row(container, key, value) {
+            var wrap = document.createElement('div');
+            var k = document.createElement('div');
+            var v = document.createElement('div');
+
+            wrap.className = 'row';
+            k.className = 'key';
+            k.textContent = key;
+            v.className = 'val' + (value === null ? ' is-null' : '');
+            v.textContent = value === null ? 'null' : value;
+
+            wrap.appendChild(k);
+            wrap.appendChild(v);
+            container.appendChild(wrap);
+
+            return v;
+        }
+
+        function list(values) {
+            return values.length === 0 ? '[] (none)' : '[' + values.join(', ') + ']';
+        }
+
+        function showEnvironment() {
+            var supported = ClipboardKit.supported;
+            var config = ClipboardKit.config;
+
+            env.innerHTML = '';
+            row(env, 'version', ClipboardKit.version);
+            row(env, 'supported.write', list(supported.write));
+            row(env, 'supported.read', list(supported.read));
+            row(env, 'config.java', String(config.java));
+        }
+
+        function describe(error) {
+            var lines = ['rejected: ' + error.code, error.message];
+
+            for (var i = 0; i < (error.attempted || []).length; i++) lines.push('  ' + error.attempted[i].method + ': ' + error.attempted[i].error);
+
+            return lines.join('\n');
+        }
+
+        function stamp() {
+            var now = new Date();
+
+            return ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2) + ':' + ('0' + now.getSeconds()).slice(-2);
+        }
+
+        function logInto(out) {
+            return function (text) {
+                out.textContent = stamp() + '  ' + text + (out.textContent === '' ? '' : '\n' + out.textContent);
+            };
+        }
+
+        function drawnPng() {
+            return new Promise(function (resolve) {
+                var canvas = document.createElement('canvas');
+                var context = canvas.getContext('2d');
+
+                canvas.width = 48;
+                canvas.height = 48;
+                context.fillStyle = '#3b5bdb';
+                context.fillRect(0, 0, 48, 48);
+                context.fillStyle = '#ffffff';
+                context.fillRect(12, 12, 24, 24);
+                canvas.toBlob(resolve, 'image/png');
+            });
+        }
+
+        showEnvironment();
+
+        // write: the image is drawn ahead of the click, as a write must start inside it.
+        var image = null;
+        var writeOut = document.getElementById('write-out');
+
+        drawnPng().then(function (blob) {
+            image = blob;
+        });
+
+        document.getElementById('write-run').addEventListener('click', function () {
+            var data = {};
+
+            if (document.getElementById('write-use-text').checked) data.text = document.getElementById('write-text').value;
+            if (document.getElementById('write-use-html').checked) data.html = document.getElementById('write-html').value;
+            if (document.getElementById('write-use-image').checked) data.image = image;
+
+            writeOut.className = 'out';
+            writeOut.textContent = 'writing…';
+            ClipboardKit.write(data).then(function (result) {
+                writeOut.textContent = 'method: ' + result.method + '\nformats: ' + list(result.formats);
+            }, function (error) {
+                writeOut.className = 'out null';
+                writeOut.textContent = describe(error);
+            });
+        });
+
+        var readOut = document.getElementById('read-out');
+        var readImage = document.getElementById('read-image');
+
+        function showRead(result) {
+            readOut.className = 'out';
+            readOut.textContent = 'method: ' + result.method + '\nformats: ' + list(result.formats)
+                + '\ntext: ' + JSON.stringify(result.text) + '\nhtml: ' + JSON.stringify(result.html)
+                + '\nimage: ' + (result.image ? result.image.type + ', ' + result.image.size + ' bytes' : 'null');
+
+            readImage.hidden = !result.image;
+
+            if (result.image) readImage.src = URL.createObjectURL(result.image);
+        }
+
+        function readFailed(error) {
+            readOut.className = 'out null';
+            readOut.textContent = describe(error);
+            readImage.hidden = true;
+        }
+
+        document.getElementById('read-run').addEventListener('click', function () {
+            ClipboardKit.read().then(showRead, readFailed);
+        });
+
+        document.getElementById('read-text-run').addEventListener('click', function () {
+            ClipboardKit.readText().then(function (text) {
+                readOut.className = 'out';
+                readOut.textContent = 'text: ' + JSON.stringify(text);
+                readImage.hidden = true;
+            }, readFailed);
+        });
+
+        var bindLog = logInto(document.getElementById('bind-out'));
+
+        ClipboardKit.bind(document.getElementById('bind-copy'), {
+            data: function () {
+                return document.getElementById('bind-text').value;
+            },
+            onCopy: function (result) {
+                bindLog('copied by ' + result.method + '  ' + list(result.formats));
+            },
+            onError: function (error) {
+                bindLog(describe(error));
+            },
+        });
+
+        ClipboardKit.bind(document.getElementById('bind-paste'), {
+            action: 'paste',
+            onPaste: function (result) {
+                bindLog('pasted by ' + result.method + '  ' + JSON.stringify(result.text));
+            },
+            onError: function (error) {
+                bindLog(describe(error));
+            },
+        });
+
+        var eventsLog = logInto(document.getElementById('events-out'));
+        var target = document.getElementById('events-target');
+
+        function onCopyOrCut(info) {
+            var selected = info.selectedText();
+
+            if (document.getElementById('events-stamp').checked) {
+                info.setData({text: selected + '\n(copied from the demo)', html: '<p>' + selected.replace(/[&<>]/g, function (c) {
+                    return {'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c];
+                }) + '</p><p><i>copied from the demo</i></p>'});
+            }
+
+            eventsLog(info.type + '  selected ' + JSON.stringify(selected));
+        }
+
+        ClipboardKit.subscribe('copy', onCopyOrCut, {target: target});
+        ClipboardKit.subscribe('cut', onCopyOrCut, {target: target});
+        ClipboardKit.subscribe('paste', function (info) {
+            var image = info.getImage();
+
+            eventsLog('paste  ' + list(info.formats) + '\n  text: ' + JSON.stringify(info.getText()) + '\n  html: ' + JSON.stringify(info.getHtml())
+                + (image ? '\n  image: ' + image.type + ', ' + image.size + ' bytes' : ''));
+        }, {target: target, catchPaste: true});
+    }
+</script>
+</body>
+</html>

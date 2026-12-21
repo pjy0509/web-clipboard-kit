@@ -1,0 +1,84 @@
+{
+  "name": "web-clipboard-kit",
+  "version": "0.0.1",
+  "description": "TypeScript clipboard library that copies, reads and normalizes copy/cut/paste events down to IE 9 — Async Clipboard API, execCommand, IE clipboardData, legacy Firefox, native app bridges, and Flash, Silverlight and Java applet fallbacks.",
+  "author": "Park Jungyoung <qkrwnss0509@gmail.com> (https://github.com/pjy0509)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "dist/clipboard-kit.cjs",
+  "module": "dist/clipboard-kit.mjs",
+  "browser": "dist/clipboard-kit.umd.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/clipboard-kit.mjs",
+      "require": "./dist/clipboard-kit.cjs",
+      "default": "./dist/clipboard-kit.mjs"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/**",
+    "package.json",
+    "README.md",
+    "README.ko.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rollup -c && npm run build:plugins",
+    "build:plugins": "npm run build:swf && npm run build:xap && node -e \"require('fs').copyFileSync('plugins/clipboard-kit.jar', 'dist/clipboard-kit.jar')\"",
+    "build:swf": "node build/swf/build.mjs",
+    "build:xap": "node build/xap/build.mjs",
+    "build:jar": "node build/java/build.mjs",
+    "test": "npm run test:browser && npm run test:overlay && npm run test:flash && npm run test:silverlight && npm run test:java",
+    "test:browser": "node --test test/browser.test.mjs",
+    "test:overlay": "node --test test/overlay.test.mjs",
+    "test:flash": "node --test test/flash.test.mjs",
+    "test:silverlight": "node test/silverlight.test.mjs",
+    "test:java": "node test/java.test.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pjy0509/web-clipboard-kit.git"
+  },
+  "homepage": "https://pjy0509.github.io/example/web-clipboard-kit/",
+  "keywords": [
+    "clipboard",
+    "copy",
+    "paste",
+    "cut",
+    "clipboard-api",
+    "execcommand",
+    "polyfill",
+    "clipboarddata",
+    "flash",
+    "swf",
+    "zeroclipboard",
+    "silverlight",
+    "java-applet",
+    "cordova",
+    "capacitor",
+    "electron",
+    "nwjs",
+    "browser",
+    "webview"
+  ],
+  "devDependencies": {
+    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@rollup/plugin-typescript": "^11.1.6",
+    "@ruffle-rs/ruffle": "^0.9.0-nightly.2026.12.21",
+    "playwright-core": "^1.65.2",
+    "rollup": "^4.52.5",
+    "rollup-plugin-dts": "^6.2.3",
+    "tslib": "^2.8.1",
+    "typescript": "^5.9.3",
+    "web-event-kit": "^0.0.5",
+    "web-platform-kit": "^0.0.7"
+  }
+}

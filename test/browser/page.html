@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>web-clipboard-kit test page</title>
+</head>
+<body>
+<button id="act" type="button">act</button>
+<p id="source">Selected <b>source</b> text</p>
+<textarea id="field"></textarea>
+<div id="editable" contenteditable="true">editable</div>
+<button id="bound" type="button" style="width:120px;height:40px">bound</button>
+<script src="../../dist/clipboard-kit.umd.js"></script>
+<script>
+    var Kit = ClipboardKit.default || ClipboardKit;
+
+    window.outcome = null;
+    window.events = [];
+    window.task = null;
+
+    // The test sets window.task to a function returning a thenable; the click runs it inside the user's gesture.
+    // F2 runs the task from the keyboard, so the focus and the selection stay where the test put them.
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'F2') document.getElementById('act').onclick();
+    });
+
+    document.getElementById('act').onclick = function () {
+        window.outcome = null;
+
+        window.task().then(function (value) {
+            window.outcome = {ok: true, value: value};
+        }, function (error) {
+            window.outcome = {ok: false, code: error.code, message: error.message, attempted: error.attempted};
+        });
+    };
+</script>
+</body>
+</html>

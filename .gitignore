@@ -1,0 +1,19 @@
+/node_modules/
+/node_modules/*
+/package-lock.json
+/.idea/
+/.idea/*
+/src/index.html
+/dist
+/dist/*
+
+web-clipboard-kit.iml
+
+# The self-signed applet keystore and its password stay on this machine
+/build/java/keystore/
+
+# Documents kept for reading on this machine
+/notes/
+
+# Claude Code skills and settings, kept on this machine
+/.claude/
